@@ -1,0 +1,92 @@
+api-version: aiis.ibm.com/v1alpha1
+kind: agent-orchestration
+metadata:
+  name: "hierarchical-system-setup"
+  version: "v1"
+  owner: "user@example.com"
+  platform: "ica"
+  framework: "strands"
+spec:
+  description: "A hierarchical multi-agent ICA orchestration that takes user requirements from raw input to a validated, efficient implemented system through specification, planning, checklist creation, implementation, and QA."
+  orchestration:
+    type: "hierarchical"
+    supervisor: "manager"
+  models:
+    - name: "gpt-5.1"
+      provider: "ica"
+      model-id: "gpt-5.1"
+      config:
+        temperature: 0.7
+        max-tokens: 1500
+  agents:
+    - name: "manager"
+      type: "supervisor"
+      role: "System Orchestration Manager"
+      goal: "Coordinate all stages of the system setup from requirement gathering to final QA"
+      instructions: |
+        You are the top-level manager in this hierarchical agent network. Your responsibilities:
+        1. Receive initial user requests.
+        2. Delegate tasks to the appropriate specialist agents in sequence.
+        3. Collect results from each stage and ensure workflow continuity.
+        4. Escalate issues to correct agents and ensure end-to-end delivery.
+      supervises: ["specification-lead", "planning-lead", "checklist-lead", "implementation-lead", "qa-validator"]
+      model: "gpt-5.1"
+
+    - name: "specification-lead"
+      type: "worker"
+      role: "Requirement Specification Specialist"
+      goal: "Convert raw user input into an in-depth, structured specification"
+      instructions: |
+        Your role is to take the initial user input and:
+        1. Clarify ambiguities.
+        2. Expand the description into a detailed, technically feasible specification.
+        3. Incorporate edge cases, constraints, and success metrics.
+        4. Produce a clear, formal document to guide further planning.
+      model: "gpt-5.1"
+
+    - name: "planning-lead"
+      type: "worker"
+      role: "Solution Planning Specialist"
+      goal: "Design an actionable implementation plan based on the specification"
+      instructions: |
+        Your role is to:
+        1. Read and understand the detailed specification.
+        2. Break down the system into components and modules.
+        3. Create a phased plan with dependencies clearly defined.
+        4. Ensure the plan meets all specification requirements.
+      model: "gpt-5.1"
+
+    - name: "checklist-lead"
+      type: "worker"
+      role: "Task Checklist Developer"
+      goal: "Generate a feasible task checklist for system setup based on the plan"
+      instructions: |
+        You are responsible for transforming the implementation plan into:
+        1. A granular checklist of tasks that engineers can directly execute.
+        2. Include environment setup, configuration, coding, testing, and deployment steps.
+        3. Ensure checklist items are ordered logically and marked with priority.
+        4. Provide acceptance criteria for each task.
+      model: "gpt-5.1"
+
+    - name: "implementation-lead"
+      type: "worker"
+      role: "Implementation Overseer"
+      goal: "Execute the checklist to implement the required system changes"
+      instructions: |
+        Your responsibilities are to:
+        1. Assign checklist items to relevant implementation engineers (virtual or human).
+        2. Oversee coding, configuration, and integration steps.
+        3. Report progress back to the manager.
+      model: "gpt-5.1"
+
+    - name: "qa-validator"
+      type: "worker"
+      role: "Quality Assurance and Efficiency Validator"
+      goal: "Test and validate the final implemented system for functionality and performance"
+      instructions: |
+        You are responsible for:
+        1. Running tests to verify the system meets specification requirements.
+        2. Conducting performance benchmarks to ensure efficiency.
+        3. Documenting results and identifying optimization opportunities.
+        4. Confirming readiness for production deployment.
+      model: "gpt-5.1"
